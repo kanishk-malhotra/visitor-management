@@ -1,0 +1,20 @@
+﻿<!doctype html>
+<html><head><meta charset='utf-8'><title>Visit {{ r.id }}</title>
+<style>body{font-family:DejaVu Sans, Arial, sans-serif;padding:20px} h2{margin-bottom:6px} table{width:100%;border-collapse:collapse} td{padding:6px;border:1px solid #ddd}</style>
+</head><body>
+<h2>Visit record #{{ r.id }}</h2>
+<table>
+<tr><td>Date</td><td>{{ r.date }}</td></tr>
+<tr><td>Name</td><td>{{ r.name }}</td></tr>
+<tr><td>Company</td><td>{{ r.company }}</td></tr>
+<tr><td>Purpose</td><td>{{ r.purpose }}</td></tr>
+<tr><td>Coming From</td><td>{{ r.coming_from }}</td></tr>
+<tr><td>Going Back</td><td>{{ r.going_back }}</td></tr>
+<tr><td>Last Visited</td><td>{{ r.last_visited }}</td></tr>
+<tr><td>Visit Date</td><td>{{ r.visit_date }}</td></tr>
+<tr><td>Transport</td><td>{{ r.transport }}</td></tr>
+<tr><td>Materials</td><td>{{ r.materials }}</td></tr>
+<tr><td>Visitor Passport</td><td>{{ r.visitor_passport }}</td></tr>
+<tr><td>Truck Passport</td><td>{{ r.truck_passport }}</td></tr>
+</table>
+</body></html>

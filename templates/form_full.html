@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visitor Entry - Full</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+    <style> body{background:#f5f7fb} .card{border-radius:12px} .form-section{padding:20px} table tr td, table tr th{font-size:0.9rem}</style>
+  </head>
+  <body>
+    <nav class="white"><div class="nav-wrapper container"><a href="#" class="brand-logo black-text">Visitor Log — Full</a></div></nav>
+    <div class="container" style="margin-top:18px">
+      <div class="card"><div class="form-section row">
+        <h5 class="col s12">Visitor Entry</h5>
+        <form id="visitForm" class="col s12">
+          <input type="hidden" name="id" id="form_id">
+          <div class="row">
+            <div class="input-field col s12 m6"><input id="date" name="date" type="date"><label for="date" class="active">Date</label></div>
+            <div class="input-field col s12 m6"><input id="name" name="name" type="text" required><label for="name">Name</label></div>
+            <div class="input-field col s12 m6"><input id="company" name="company" type="text"><label for="company">Company</label></div>
+            <div class="input-field col s12 m6"><input id="purpose" name="purpose" type="text"><label for="purpose">Purpose</label></div>
+            <div class="input-field col s12 m6"><input id="coming_from" name="coming_from" type="text"><label for="coming_from">Coming from</label></div>
+            <div class="input-field col s12 m6"><input id="going_back" name="going_back" type="text"><label for="going_back">Going back</label></div>
+            <div class="input-field col s12 m6"><input id="last_visited" name="last_visited" type="text"><label for="last_visited">Last visited</label></div>
+            <div class="input-field col s12 m6"><input id="visit_date" name="visit_date" type="date"><label for="visit_date" class="active">Visit date</label></div>
+            <div class="input-field col s12 m6"><input id="transport" name="transport" type="text"><label for="transport">Transport</label></div>
+            <div class="input-field col s12 m6"><input id="materials" name="materials" type="text"><label for="materials">Materials</label></div>
+            <div class="input-field col s12 m6"><input id="visitor_passport" name="visitor_passport" type="text"><label for="visitor_passport">Visitor Passport</label></div>
+            <div class="input-field col s12 m6"><input id="truck_passport" name="truck_passport" type="text"><label for="truck_passport">Truck Passport</label></div>
+          </div>
+          <div class="row"><div class="col s12 m4"><button class="btn waves-effect waves-light" type="submit">Save</button></div>
+          <div class="col s12 m4"><button id="resetBtn" class="btn grey lighten-1" type="button">Reset</button></div>
+          <div class="col s12 m4 right-align"><a href="/export/excel" class="btn green">Export Excel</a></div></div>
+        </form>
+      </div></div>
+
+      <div class="card" style="margin-top:18px; padding:12px">
+        <div class="row">
+          <div class="col s12 m4"><input type="text" id="q" placeholder="Search..." class="browser-default" style="padding:10px;border-radius:6px;border:1px solid #e0e0e0;width:100%"></div>
+          <div class="col s12 m8 right-align"><label>Per page: <select id="per_page"><option>5</option><option selected>10</option><option>20</option></select></label></div>
+        </div>
+        <div style="overflow:auto; max-height:480px">
+          <table class="striped responsive-table">
+            <thead><tr>
+              <th><a href="?sort_by=date">Date</a></th><th><a href="?sort_by=name">Name</a></th><th>Company</th><th>Purpose</th><th>Coming</th><th>Going</th><th>Last</th><th>Visit</th><th>Transport</th><th>Materials</th><th>Visitor</th><th>Truck</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="tbody">
+              {% for r in rows %}
+              <tr data-id="{{ r.id }}">
+                <td>{{ r.date or '' }}</td><td>{{ r.name or '' }}</td><td>{{ r.company or '' }}</td><td>{{ r.purpose or '' }}</td><td>{{ r.coming_from or '' }}</td><td>{{ r.going_back or '' }}</td><td>{{ r.last_visited or '' }}</td><td>{{ r.visit_date or '' }}</td><td>{{ r.transport or '' }}</td><td>{{ r.materials or '' }}</td><td>{{ r.visitor_passport or '' }}</td><td>{{ r.truck_passport or '' }}</td>
+                <td>
+                  <button class="btn-small blue editBtn" data-json='{{ r|tojson }}'>Edit</button>
+                  <button class="btn-small red deleteBtn" data-id='{{ r.id }}'>Delete</button>
+                  <a class="btn-small" href="/download/{{ r.id }}">PDF</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="col s12">
+            <ul class="pagination" id="pagination"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){ var elems = document.querySelectorAll('select'); M.FormSelect.init(elems); });
+
+      const form = document.getElementById('visitForm');
+      const resetBtn = document.getElementById('resetBtn');
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const fd = new FormData(form);
+        fetch('/submit', { method: 'POST', body: fd }).then(r=>r.json()).then(d=>{
+          if(d.success){ M.toast({html:'Saved', classes:'green'}); setTimeout(()=>location.reload(),700); }
+          else M.toast({html:'Error', classes:'red'});
+        }).catch(()=>M.toast({html:'Server error', classes:'red'}));
+      });
+
+      resetBtn.addEventListener('click', ()=>{ form.reset(); document.getElementById('form_id').value=''; });
+
+      document.querySelectorAll('.deleteBtn').forEach(b=> b.addEventListener('click', function(){
+        if(!confirm('Delete this record?')) return;
+        const id = this.dataset.id;
+        fetch('/delete/'+id, { method:'POST' }).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); });
+      }));
+
+      document.querySelectorAll('.editBtn').forEach(b=> b.addEventListener('click', function(){
+        const data = JSON.parse(this.getAttribute('data-json'));
+        document.getElementById('form_id').value = data.id || '';
+        document.getElementById('date').value = data.date || '';
+        document.getElementById('name').value = data.name || '';
+        document.getElementById('company').value = data.company || '';
+        document.getElementById('purpose').value = data.purpose || '';
+        document.getElementById('coming_from').value = data.coming_from || '';
+        document.getElementById('going_back').value = data.going_back || '';
+        document.getElementById('last_visited').value = data.last_visited || '';
+        document.getElementById('visit_date').value = data.visit_date || '';
+        document.getElementById('transport').value = data.transport || '';
+        document.getElementById('materials').value = data.materials || '';
+        document.getElementById('visitor_passport').value = data.visitor_passport || '';
+        document.getElementById('truck_passport').value = data.truck_passport || '';
+        M.updateTextFields();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }));
+
+      document.getElementById('q').addEventListener('input', function(){
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#tbody tr').forEach(tr=>{
+          tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+    </script>
+  </body>
+</html>

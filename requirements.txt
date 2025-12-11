@@ -1,0 +1,4 @@
+﻿Flask
+pymysql
+openpyxl
+xhtml2pdf
